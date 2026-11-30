@@ -1,16 +1,30 @@
 {
   "name": "@visionix/cli",
-  "version": "1.0.15",
+  "version": "1.0.8",
   "description": "Zone-based computer vision CLI for smart automation",
   "main": "bin/visionix.js",
   "bin": {
     "visionix": "./bin/visionix.js"
   },
-  "keywords": ["computer vision", "cli", "automation", "presence detection"],
+  "keywords": [
+    "computer vision",
+    "cli",
+    "automation",
+    "presence detection"
+  ],
   "author": "SreeCharan Desu",
   "license": "MIT",
   "files": [
     "bin/",
+    "lib/",
     "ml-core/"
-  ]
+  ],
+  "scripts": {
+    "postinstall": "node ./bin/postinstall.js",
+    "test": "node --test test/cli.test.js",
+    "start": "node ./bin/visionix.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
 }
