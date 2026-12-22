@@ -14,11 +14,13 @@ pose = mp_pose.Pose()
 zone_last_seen = {}
 
 def get_zone(x, y, width, height):
-    zone_w = width // GRID_COLS
-    zone_h = height // GRID_ROWS
-    col = x // zone_w
-    row = y // zone_h
-    return f"{int(row)}-{int(col)}"
+    zone_w = max(width // GRID_COLS, 1)
+    zone_h = max(height // GRID_ROWS, 1)
+    # Landmarks can fall outside the frame (or on the last pixel/remainder
+    # of a non-divisible size), so clamp to a valid grid cell.
+    col = min(max(int(x // zone_w), 0), GRID_COLS - 1)
+    row = min(max(int(y // zone_h), 0), GRID_ROWS - 1)
+    return f"{row}-{col}"
 
 def draw_grid(frame):
     h, w, _ = frame.shape

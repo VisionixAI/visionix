@@ -27,8 +27,8 @@ class GridManager:
 
     def get_grid_cell(self, person_location_x, person_location_y):
         """Calculates the grid cell (row, col) for a given (x, y) coordinate."""
-        grid_col = min(person_location_x // self.cell_width, self.grid_cols - 1)
-        grid_row = min(person_location_y // self.cell_height, self.grid_rows - 1)
+        grid_col = max(0, min(person_location_x // self.cell_width, self.grid_cols - 1))
+        grid_row = max(0, min(person_location_y // self.cell_height, self.grid_rows - 1))
         return (grid_row, grid_col)
 
     def update_states(self, occupied_grids_this_frame):
@@ -43,8 +43,7 @@ class GridManager:
                 grid_coord = (r, c)
                 cell = self.grid_states[grid_coord]
                 is_occupied = grid_coord in occupied_grids_this_frame
-                time_elapsed = current_time - cell["state_change_time"]
-                
+
                 # Get the unique appliance number for this grid cell
                 app_num = self._get_appliance_number(r, c)
 
@@ -75,6 +74,8 @@ class GridManager:
                         print(f"RUNTIME: Grid ({r},{c}) vacated. Cancelling 'ON' timer. Appliances {app_num} stay OFF.")
 
                 # --- PROCESS PENDING STATES (TIMER CHECK) ---
+                # Measured after any transition above so a reset timer isn't judged by a stale value
+                time_elapsed = current_time - cell["state_change_time"]
                 if cell["appliance"] == "PENDING_ON" and time_elapsed > DELAY_SECONDS:
                     cell["appliance"] = "ON"
                     # MODIFIED: New output as requested

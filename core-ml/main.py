@@ -10,13 +10,13 @@ def run_pipeline():
     cap = cv2.VideoCapture(VIDEO_SOURCE)
     if not cap.isOpened():
         print(f"Error: Could not open video source {VIDEO_SOURCE}")
-        sys.exit()
+        sys.exit(1)
 
     # Read one frame to get dimensions
     success, frame = cap.read()
     if not success:
         print("Error: Could not read first frame.")
-        sys.exit()
+        sys.exit(1)
     
     frame_height, frame_width, _ = frame.shape
     

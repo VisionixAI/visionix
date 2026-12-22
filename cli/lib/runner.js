@@ -3,9 +3,8 @@ const path = require('path');
 const fs = require('fs');
 
 function runAnalysis(videoPath) {
-  // Navigate two levels up from cli/lib/ to root, then into ml-core
-  const rootPath = path.resolve(__dirname, '..', '..');
-  const pythonPath = path.join(rootPath, 'ml-core', 'start.py');
+  // ml-core ships inside the CLI package (cli/ml-core), one level up from cli/lib/
+  const pythonPath = path.resolve(__dirname, '..', 'ml-core', 'start.py');
 
   // Check if file actually exists
   if (!fs.existsSync(pythonPath)) {
@@ -15,6 +14,10 @@ function runAnalysis(videoPath) {
 
   console.log('Resolved Python path:', pythonPath);
   const python = spawn('python3', [pythonPath, videoPath]);
+
+  python.on('error', (err) => {
+    console.error(`❌ Failed to start Python: ${err.message}`);
+  });
 
   python.stdout.on('data', (data) => {
     process.stdout.write(data.toString());
