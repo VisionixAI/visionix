@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-const { spawn, execSync } = require('child_process');
+const { spawn, execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 const { write, writeError, getLogFilePath } = require('./utils/logger');
@@ -21,12 +21,16 @@ function resolvePython() {
   try {
     const rc = JSON.parse(fs.readFileSync(getRuntimeConfigPath(), 'utf8'));
     if (rc && rc.venvPython) {
-      try { execSync(`"${rc.venvPython}" --version`, { stdio: 'ignore', timeout: 5000 }); return `"${rc.venvPython}"`; } catch (_) {}
+      try { execFileSync(rc.venvPython, ['--version'], { stdio: 'ignore', timeout: 5000 }); return { cmd: rc.venvPython, args: [] }; } catch (_) {}
     }
   } catch (_) {}
-  const candidates = ['python3', 'python', 'py -3'];
+  const candidates = [
+    { cmd: 'python3', args: [] },
+    { cmd: 'python', args: [] },
+    { cmd: 'py', args: ['-3'] },
+  ];
   for (const c of candidates) {
-    try { execSync(`${c} --version`, { stdio: 'ignore', timeout: 5000 }); return c; } catch (_) {}
+    try { execFileSync(c.cmd, [...c.args, '--version'], { stdio: 'ignore', timeout: 5000 }); return c; } catch (_) {}
   }
   return null;
 }
@@ -75,15 +79,23 @@ if (command === 'analyze') {
     console.error(`📝 See logs: ${getLogFilePath()}`);
     process.exit(1);
   }
-  const pyParts = py.split(' ');
-  const pyCmd = pyParts[0];
-  const pyArgs = pyParts.slice(1).concat(['-u', scriptPath, input]);
-  const subprocess = spawn(pyCmd, pyArgs, {
+  const pyArgs = py.args.concat(['-u', scriptPath, input]);
+  const subprocess = spawn(py.cmd, pyArgs, {
     stdio: 'inherit'
   });
 
-  subprocess.on('exit', (code) => {
+  subprocess.on('error', (err) => {
     stopSpinner();
+    console.error(`❌ Failed to start Python: ${err.message}`);
+    process.exit(1);
+  });
+
+  subprocess.on('exit', (code, signal) => {
+    stopSpinner();
+    if (code === null) {
+      console.error(`\n❌ Analysis terminated by signal ${signal}`);
+      process.exit(1);
+    }
     if (code === 0) {
       console.log(`\n✅ Analysis complete! Process exited with code ${code}`);
     } else {

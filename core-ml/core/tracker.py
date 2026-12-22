@@ -1,4 +1,5 @@
 import os
+import sys
 import requests
 from ultralytics import YOLO
 from config import MODEL_NAME
@@ -19,21 +20,24 @@ def download_model():
     print(f"Downloading '{MODEL_NAME}' from {MODEL_URL}...")
     
     try:
-        response = requests.get(MODEL_URL, stream=True)
+        response = requests.get(MODEL_URL, stream=True, timeout=30)
         response.raise_for_status() 
 
-        with open(MODEL_PATH, "wb") as f:
+        # Write to a temp file first so an interrupted download never leaves a corrupt model behind
+        tmp_path = MODEL_PATH + ".part"
+        with open(tmp_path, "wb") as f:
             for chunk in response.iter_content(chunk_size=8192):
                 f.write(chunk)
+        os.replace(tmp_path, MODEL_PATH)
         
         print(f"--- SUCCESS: Model downloaded to {MODEL_PATH} ---")
         
     except Exception as e:
-        print(f"--- FATAL ERROR: AUTOMATIC DOWNLOAD FAILED ---")
+        print("--- FATAL ERROR: AUTOMATIC DOWNLOAD FAILED ---")
         print(f"Error: {e}")
         print("\nPLEASE CHECK YOUR INTERNET CONNECTION.")
-        print(f"-------------------------------------------------")
-        exit()
+        print("-------------------------------------------------")
+        sys.exit(1)
 # --- End of added code ---
 
 
