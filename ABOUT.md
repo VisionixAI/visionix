@@ -4,11 +4,13 @@ Uses an existing CCTV camera as an occupancy sensor. The frame is split into a g
 
 Site: [visionix.sreecharandesu.in](https://visionix.sreecharandesu.in)
 
-| Repo | What's in it |
+| Folder | What's in it |
 |---|---|
-| [core-ml](https://github.com/VisionixAI/core-ml) | YOLOv8 tracking, the zone grid and its ON / PENDING / OFF states, with a demo notebook |
-| [app](https://github.com/VisionixAI/app) | Node CLI (`visionix`) and Python vision core (OpenCV + MediaPipe) |
-| [web](https://github.com/VisionixAI/web) | Next.js project site with a grid demo and docs page |
+| `cli/` | Node CLI (`visionix`) and Python vision core (OpenCV + MediaPipe) |
+| `core-ml/` | YOLOv8 tracking, the zone grid and its ON / PENDING / OFF states, with a demo notebook |
+| `web/` | Next.js project site with a grid demo and docs page |
+| `docs/` | Technical documentation and architecture |
+| `experiments/` | Early YOLOv8 experiments |
 
 **Stack:** Python, YOLOv8 (Ultralytics), OpenCV, Next.js.
 
