@@ -24,7 +24,7 @@ export type RuntimeReport = {
   };
 };
 
-const DEFAULT_SITE_URL = "https://visionix.sreecharandesu.in";
+const DEFAULT_SITE_URL = "http://localhost:3000";
 
 function trimEnv(value: string | undefined): string {
   return value?.trim() ?? "";
@@ -39,7 +39,7 @@ export function getSiteUrl(): string {
         return url.origin;
       }
     } catch {
-      // Fall through to the deployment URL or the known public site.
+      // Fall through to the Vercel deployment URL or local default.
     }
   }
 
