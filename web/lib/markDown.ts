@@ -60,11 +60,11 @@ The Next.js app lives in \`web/\`. On Vercel:
 
 Do not point the Vercel project at the repository root. The vision runtime and model weights must stay out of that deployment.
 
-This \`web/\` app has no verified public deployment URL. \`https://visionix.sreecharandesu.in\` currently serves the landing site from \`VisionixAI/visionix-ai\`. \`https://visionix-ai.vercel.app\` redirects to that host.
+This \`web/\` app is deployed at \`https://visionix-web.vercel.app\`. \`https://visionix.sreecharandesu.in\` currently serves the landing site from \`VisionixAI/visionix-ai\`. \`https://visionix-ai.vercel.app\` redirects to that host. That custom domain is not this project's URL.
 
 ### Environment variables
 
-- \`NEXT_PUBLIC_SITE_URL\` — optional. Canonical site URL for metadata, once this app has its own verified host.
+- \`NEXT_PUBLIC_SITE_URL\` — optional. Canonical site URL for metadata. The verified public host is \`https://visionix-web.vercel.app\`.
 - \`VISIONIX_CAMERA_API_URL\` — optional. HTTP(S) URL of a camera service that runs off Vercel. Leave empty for a normal site deploy.
 
 If \`VISIONIX_CAMERA_API_URL\` is empty, \`/api/runtime\` returns an unconfigured camera status and the Runtime section explains that. The site still builds and serves.

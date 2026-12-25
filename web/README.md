@@ -6,8 +6,10 @@ Next.js project site for this repository. It explains the occupancy-zone idea, s
 
 Verified on 25 Dec 2026:
 
-- This `web/` app has no verified public deployment URL.
-- [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in) currently serves the landing site from `VisionixAI/visionix-ai`. [https://visionix-ai.vercel.app](https://visionix-ai.vercel.app) redirects there.
+- [https://visionix-web.vercel.app](https://visionix-web.vercel.app) is this `web/` app. It is the public URL of Vercel project `visionix-web`, Root Directory `web`, deployed from branch `cursor/vercel-web-ready-70d7`.
+- Preview alias for that branch: [https://visionix-web-git-cursor-vercel-0465a8-sreecharan-desus-projects.vercel.app](https://visionix-web-git-cursor-vercel-0465a8-sreecharan-desus-projects.vercel.app). Authenticated Vercel fetches served this app. Anonymous requests redirect to Vercel login.
+- [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in) currently serves the landing site from `VisionixAI/visionix-ai`. [https://visionix-ai.vercel.app](https://visionix-ai.vercel.app) redirects there. That custom domain was not moved to this project.
+- [https://visionix.vercel.app](https://visionix.vercel.app) is an unrelated site.
 - Local development URL: [http://localhost:3000](http://localhost:3000).
 
 ## Run locally
