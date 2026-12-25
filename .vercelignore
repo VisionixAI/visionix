@@ -1,0 +1,13 @@
+# Vercel should build the Next.js app in web/, not the vision runtime.
+# Set the Vercel project Root Directory to web.
+*.pt
+*.onnx
+*.engine
+**/*.pt
+core-ml/
+cli/
+experiments/
+docs/
+.venv/
+.visionix-venv/
+**/.venv/

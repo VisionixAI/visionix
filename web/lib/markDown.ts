@@ -1,133 +1,92 @@
 export const markdownContent = `
-# VisionixAI Technical Documentation
+# VisionixAI documentation
 
-This document offers an in-depth technical exploration of **VisionixAI**, a sophisticated command-line tool engineered for **real-time pose detection** and **zone-based activity analysis** from video streams, tailored for applications such as **security monitoring**, **retail analytics**, and **interactive installations**.
+VisionixAI marks occupancy on a camera frame. It divides the image into a grid and keeps a state for each cell. The local vision core prints those state changes. It does not control lights, fans, or other hardware.
 
----
+This website is the project site. It does not run OpenCV, YOLOv8, or camera capture.
 
-## 1. System Overview
+## What lives where
 
-**VisionixAI** seamlessly integrates a **Node.js Command Line Interface (CLI)** with a **Python-based machine learning core** to process video streams, detect human poses, and monitor activity within predefined grid zones. Its robust design ensures scalability and ease of use for diverse real-world applications.
+- \`web/\` — Next.js project site. This is the Vercel app.
+- \`core-ml/\` — YOLOv8 tracking, 4×4 grid, ON / pending / OFF states.
+- \`cli/\` — Terminal tool that analyzes a video file with a Python vision core.
+- \`core-ml/Demo.ipynb\` — Notebook walkthrough of the vision core.
 
-### Core Features
-- **CLI-Driven Operation**: Execute analysis and setup with the intuitive \`visionix\` command, ideal for scripting and automation.
-- **Automated Environment Setup**: Run \`visionix setup-ml\` once to configure a Python virtual environment and install all dependencies effortlessly.
-- **Pose Detection**: Harnesses **Google's MediaPipe** to track **33 body landmarks** with high precision in real-time.
-- **Grid-Based Zone Tracking**: Divides video frames into a customizable grid (e.g., 3x3) to monitor human presence in specific zones.
-- **Real-Time Activity Triggering**: Dynamically reports zone status as **ON** (active) or **OFF** (inactive) based on a user-defined timeout, enabling event-driven workflows.
-- **Visual Feedback**: Overlays the video with a grid, highlights detected pose landmarks, and provides real-time console output for zone status.
+Model weights such as \`yolov8n.pt\` and \`yolov8n-face.pt\` stay in the repository for local use. They are not part of the Vercel bundle.
 
-### Technology Stack
-- **CLI & Orchestration**: *Node.js* with \`child_process\` for robust process management.
-- **ML & Video Processing**: *Python 3* for high-performance computation.
-- **Computer Vision**: *OpenCV* (\`cv2\`) for frame processing.
-- **Pose Estimation**: *MediaPipe* for accurate landmark detection.
+## Local vision core
 
----
+\`core-ml/main.py\` opens a camera or video file, tracks people with YOLOv8, and updates a 4×4 grid.
 
-## 2. System Architecture
+Default settings in \`core-ml/config.py\`:
 
-VisionixAI is built on two core components: the **Node.js CLI Layer** and the **Python ML Core**. The CLI provides a user-friendly interface and manages processes, while the Python core handles intensive video processing and machine learning tasks.
+- \`VIDEO_SOURCE = 0\` for the default webcam, or a path to a video file
+- \`GRID_ROWS = 4\`, \`GRID_COLS = 4\`
+- \`DELAY_SECONDS = 15\`
+- \`MODEL_NAME = yolov8n-face.pt\`
 
-- **Node.js CLI Layer (\`cli/\`)**: Parses commands, validates inputs (e.g., file paths), and orchestrates Python script execution.
-- **Python ML Core (\`ml-core/\`)**: Executes video analysis, pose detection, zone tracking, and generates output.
+A person is assigned to a cell from the bottom-center of the detection box. After someone has been in a cell for 15 seconds, the cell turns ON. After the cell has been empty for 15 seconds, it turns OFF. Leaving during a pending timer cancels that timer.
 
-### High-Level Interaction
-1. **User Terminal**: Initiates analysis with \`visionix analyze video.mp4\`.
-2. **Node.js CLI Layer**:
-   - \`visionix.js\` interprets the command and video path.
-   - Spawns \`start.py\`, passing the video path.
-3. **Python ML Core**:
-   - \`start.py\` invokes \`app.py: run_stream\`.
-   - Processes frames using **OpenCV** and **MediaPipe**.
-   - Outputs pose data and zone status to \`stdout\`.
-4. Results are displayed in the user terminal.
+\`\`\`bash
+cd core-ml
+pip install -r requirements.txt
+python main.py
+\`\`\`
 
-### Component Breakdown
-| **File Path**                     | **Language** | **Role**                                                                 |
-|-----------------------------------|--------------|-------------------------------------------------------------------------|
-| \`cli/bin/visionix.js\`             | JavaScript   | **Main CLI Entry Point**: Handles \`analyze\` and \`setup-ml\` commands.     |
-| \`cli/bin/scripts/setup-ml.js\`     | JavaScript   | **ML Environment Setup**: Configures virtual environment and dependencies. |
-| \`cli/lib/runner.js\`               | JavaScript   | Utility for spawning Python processes with resolved paths.               |
-| \`cli/ml-core/start.py\`            | Python       | **Bootstrapper**: Receives video path and triggers core ML script.       |
-| \`cli/ml-core/app.py\`              | Python       | **Core ML Logic**: Manages video reading, pose detection, and output.    |
+Press \`q\` in the preview window to stop.
 
----
+## CLI
 
-## 3. Execution Workflows
+The CLI is not published as a global npm package. Run it from the repository:
 
-### Workflow 1: First-Time Environment Setup
-A one-time setup ensures the Python environment is ready for analysis.
+\`\`\`bash
+cd cli
+npm install
+node bin/visionix.js --help
+node bin/visionix.js analyze path/to/video.mp4
+\`\`\`
 
-#### Steps
-1. User executes \`visionix setup-ml\`.
-2. \`visionix.js\` delegates to \`setup-ml.js\`.
-3. \`setup-ml.js\` creates a virtual environment and installs dependencies via \`pip\`.
-4. Terminal displays real-time setup progress.
+\`npm install\` in \`cli/\` sets up a Python environment for the CLI vision core. That step needs Python 3 and a network connection. The website install does not do this.
 
-### Workflow 2: Running a Video Analysis
-1. **User**: Initiates \`visionix analyze ./path/to/video.mp4\`.
-2. **CLI**:
-   - Validates the \`analyze\` command and video file existence.
-   - Spawns \`start.py\` with the video path.
-3. **Python**:
-   - Receives video path via \`sys.argv\`.
-   - Calls \`app.py: run_stream\`.
-4. **Core**:
-   - Loads video using **OpenCV**.
-   - For each frame:
-     - Detects poses with **MediaPipe**.
-     - Identifies active zones.
-     - Updates \`zone_last_seen\` timestamps.
-     - Evaluates inactive zones.
-     - Outputs **ON/OFF** status to the terminal.
-5. Process terminates upon video completion.
+## Deploying the website
 
----
+The Next.js app lives in \`web/\`. On Vercel:
 
-## 4. ML Core Deep Dive (\`app.py\`)
+1. Import \`VisionixAI/visionix\`.
+2. Set **Root Directory** to \`web\`.
+3. Leave the framework as Next.js.
+4. Build command: \`npm run build\`.
+5. Install command: \`npm ci\`.
 
-### Configuration Parameters
-- **Grid Size**: Fully configurable (e.g., \`GRID_ROWS = 5\`, \`GRID_COLS = 5\`).
-- **Timeout**: \`UNSEEN_TIMEOUT = 2\` seconds to mark zones as inactive.
+Do not point the Vercel project at the repository root. The vision runtime and model weights must stay out of that deployment.
 
-### Pose Detection & Zone Mapping
-- Frames are converted to RGB using **OpenCV**.
-- **MediaPipe** processes frames to detect **33 body landmarks**.
-- Landmarks are mapped to grid zones to track activity.
+### Environment variables
 
-### State Logic
-- **Inactive**: No landmarks detected in a zone.
-- **Active**: Landmarks present in a zone.
-- **Timeout**: Zones revert to inactive after \`UNSEEN_TIMEOUT\` seconds without activity.
-- **Output**: Displays zone status (e.g., \`Zone {i}-{j} active → Trigger: ON\` or \`Zone {i}-{j} inactive for {elapsed}s → Trigger: OFF\`).
+- \`NEXT_PUBLIC_SITE_URL\` — optional. Canonical site URL for metadata. Example: \`https://visionix.sreecharandesu.in\`.
+- \`VISIONIX_CAMERA_API_URL\` — optional. HTTP(S) URL of a camera service that runs off Vercel. Leave empty for a normal site deploy.
 
-### Headless Mode (Optional)
-- Disable GUI window output (e.g., \`cv2.imshow\`) for headless environments, optimizing resource usage.
+If \`VISIONIX_CAMERA_API_URL\` is empty, \`/api/runtime\` returns an unconfigured camera status and the Runtime section explains that. The site still builds and serves.
 
----
+If the URL is set, the server requests it and shows one of: ready, empty, unreachable, or invalid URL. A missing or failing camera service does not take the site down.
 
-## 5. CLI and Process Management
+Do not put camera credentials in \`NEXT_PUBLIC_\` variables. Those values are visible in the browser.
 
-### CLI Entry Point: \`visionix.js\`
-- Ensures \`start.py\` and input video file exist, exiting with an error if either is missing.
+## Architecture
 
-### Process Spawning
-- Employs \`-u\` flag for unbuffered Python output.
-- Streams output to the terminal using \`{ stdio: 'inherit' }\` for real-time feedback.
+\`\`\`mermaid
+flowchart LR
+  Camera[Camera or video] --> Local[Local OpenCV and YOLOv8]
+  Local --> Grid[4x4 zone states]
+  Grid --> Console[Console ON and OFF signals]
+  Site[Next.js site on Vercel] --> Docs[Docs and simulation]
+  Site --> Status["/api/runtime"]
+  Status -.-> Optional[Optional camera service URL]
+\`\`\`
 
----
+## Limits
 
-## 6. Troubleshooting
-
-| **Issue**                       | **Cause**                          | **Solution**                                      |
-|---------------------------------|------------------------------------|--------------------------------------------------|
-| \`start.py not found\`            | File misplaced or path incorrect   | Verify \`start.py\` is in \`ml-core/\`.              |
-| \`Input video not found\`         | Invalid video path                 | Use a valid relative or absolute path.           |
-| \`ModuleNotFoundError: cv2\`      | Python environment not configured   | Execute \`visionix setup-ml\`.                     |
-| \`Cannot open video\`             | Incompatible video format           | Convert video to a supported format (e.g., H.264). |
-
----
-
-This enriched documentation delivers a comprehensive guide to **VisionixAI**, detailing its architecture, workflows, and troubleshooting for optimal performance.
+- No hosted camera processing on Vercel
+- No hardware control
+- The homepage grid is a simulation, not a live feed
+- The CLI and \`core-ml\` are separate local tools with different detectors and grid sizes
 `;

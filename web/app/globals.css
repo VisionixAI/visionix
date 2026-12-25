@@ -1,15 +1,51 @@
 @import "tailwindcss";
 
-html, body {
-  overflow-x: hidden;
-  max-width: 100%;
+:root {
+  --bg: #09090b;
+  --bg-raised: #111113;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --occupied: #86efac;
+  --pending: #fcd34d;
+  --empty: #3f3f46;
 }
 
+html,
+body {
+  max-width: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
 
-html{
+html {
   scroll-behavior: smooth;
 }
 
-::-webkit-scrollbar{
-  display: none;
+body {
+  min-height: 100vh;
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+:focus-visible {
+  outline: 2px solid #f4f4f5;
+  outline-offset: 3px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 80;
+  background: #f4f4f5;
+  color: #09090b;
+  padding: 0.5rem 0.75rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
 }

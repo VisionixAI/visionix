@@ -1,0 +1,10 @@
+# Keep model weights and the vision runtime out of the Vercel upload.
+*.pt
+*.onnx
+*.engine
+**/*.pt
+core-ml/
+cli/
+experiments/
+.venv/
+.visionix-venv/
