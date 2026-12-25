@@ -1,61 +1,91 @@
-
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { GithubIcon } from "lucide-react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
 
-export default function Navbar({ scrollTo, scrollToTop }:any) {
+const links = [
+  { href: "/#demo", label: "Demo" },
+  { href: "/#runtime", label: "Runtime" },
+  { href: "/#install", label: "Run locally" },
+  { href: "/docs", label: "Docs" },
+];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-black/60 backdrop-blur-lg border-b border-white/15 shadow-[0_2px_10px_rgba(255,255,255,0.1)]">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-8 py-5">
-        {/* Logo + Title */}
-        <motion.button
-          onClick={scrollToTop}
-          className="flex items-center space-x-3 focus:outline-none"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <div className="relative h-10 w-10 cursor-pointer">
-            <Image
-              src="/favicon.ico"
-              alt="VisionixAI Logo"
-              fill
-              className="object-contain filter brightness-125"
-            />
-          </div>
-          <span className="text-xl font-bold tracking-wider cursor-pointer text-white">
-            VisionixAI
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#09090b]/95 backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
+        <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+          <span className="relative h-8 w-8 overflow-hidden rounded-md border border-white/10 bg-black">
+            <Image src="/favicon.ico" alt="" fill className="object-contain p-1" />
           </span>
-        </motion.button>
+          <span className="text-sm font-semibold tracking-wide">VisionixAI</span>
+        </Link>
 
-        {/* Nav Links + GitHub Icon */}
-        <div className="flex items-center space-x-8">
-          <motion.button
-            onClick={() => scrollTo("demo")}
-            className="text-lg font-medium text-white/70 hover:text-white transition-all duration-300"
-            whileHover={{ scale: 1.05, color: "#FFFFFF" }}
-          >
-            Demo
-          </motion.button>
-          <motion.button
-            onClick={() => scrollTo("docs")}
-            className="text-lg font-medium text-white/70 hover:text-white transition-all duration-300"
-            whileHover={{ scale: 1.05, color: "#FFFFFF" }}
-          >
-            Docs
-          </motion.button>
-          <motion.a
-            href="https://github.com/visionixAI"
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-sm text-zinc-400 transition-colors hover:text-zinc-100"
+            >
+              {link.label}
+            </Link>
+          ))}
+          <a
+            href="https://github.com/VisionixAI/visionix"
             target="_blank"
             rel="noopener noreferrer"
-            className="p-2.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 transition-all duration-300"
-            whileHover={{ scale: 1.05, boxShadow: "0 0 10px rgba(255,255,255,0.3)" }}
+            className="rounded-md border border-white/15 px-3 py-1.5 text-sm text-zinc-100 hover:bg-white/5"
           >
-            <GithubIcon className="h-6 w-6 text-white" />
-          </motion.a>
-        </div>
+            GitHub
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-white/15 md:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          aria-label={open ? "Close menu" : "Open menu"}
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
       </div>
-    </nav>
+
+      {open ? (
+        <nav
+          id="mobile-nav"
+          className="border-t border-white/10 px-4 py-3 md:hidden"
+          aria-label="Mobile"
+        >
+          <div className="flex flex-col gap-1">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="rounded-md px-2 py-2.5 text-sm text-zinc-200 hover:bg-white/5"
+                onClick={() => setOpen(false)}
+              >
+                {link.label}
+              </Link>
+            ))}
+            <a
+              href="https://github.com/VisionixAI/visionix"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-md px-2 py-2.5 text-sm text-zinc-200 hover:bg-white/5"
+              onClick={() => setOpen(false)}
+            >
+              GitHub
+            </a>
+          </div>
+        </nav>
+      ) : null}
+    </header>
   );
 }
