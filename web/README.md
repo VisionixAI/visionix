@@ -4,13 +4,9 @@ Next.js project site for this repository. It explains the occupancy-zone idea, s
 
 ## URLs
 
-Verified on 25 Dec 2026:
-
-- [https://visionix-web.vercel.app](https://visionix-web.vercel.app) is this `web/` app. It is the public URL of Vercel project `visionix-web`, Root Directory `web`, deployed from branch `cursor/vercel-web-ready-70d7`.
-- Preview alias for that branch: [https://visionix-web-git-cursor-vercel-0465a8-sreecharan-desus-projects.vercel.app](https://visionix-web-git-cursor-vercel-0465a8-sreecharan-desus-projects.vercel.app). Authenticated Vercel fetches served this app. Anonymous requests redirect to Vercel login.
-- [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in) currently serves the landing site from `VisionixAI/visionix-ai`. [https://visionix-ai.vercel.app](https://visionix-ai.vercel.app) redirects there. That custom domain was not moved to this project.
-- [https://visionix.vercel.app](https://visionix.vercel.app) is an unrelated site.
-- Local development URL: [http://localhost:3000](http://localhost:3000).
+- Live: [https://visionix-web.vercel.app](https://visionix-web.vercel.app)
+- Organization site: [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in)
+- Local development: [http://localhost:3000](http://localhost:3000)
 
 ## Run locally
 
@@ -44,8 +40,6 @@ If Root Directory is left at the repository root, the build will not find this N
 
 Keep `core-ml/`, `cli/`, `experiments/`, and `*.pt` weights out of the Vercel project. `vercel.json` and `.vercelignore` are set up for that. The camera pipeline stays on a local machine.
 
-Do not attach `visionix.sreecharandesu.in` to this project while that host is serving `visionix-ai`.
-
 ### Environment variables
 
 Copy `.env.example` for local work. Do not commit real secrets.
@@ -57,6 +51,4 @@ Copy `.env.example` for local work. Do not commit real secrets.
 
 A normal Vercel deploy needs no secrets. If `VISIONIX_CAMERA_API_URL` is unset, the Runtime section reports that the camera service is not configured.
 
-**Stack:** Next.js 15, React 19, TypeScript, Tailwind.
-
-**Status:** Archived college project. MIT licensed.
+**Stack:** Next.js 15, React 19, TypeScript, Tailwind. MIT licensed.

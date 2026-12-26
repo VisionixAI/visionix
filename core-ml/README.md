@@ -25,4 +25,4 @@ python main.py
 
 **Stack:** Python, Ultralytics YOLOv8, OpenCV, NumPy.
 
-**Status:** Archived. MIT licensed.
+**License:** MIT.
