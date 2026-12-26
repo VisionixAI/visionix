@@ -1,6 +1,6 @@
 {
   "name": "@visionix/cli",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "description": "Zone-based computer vision CLI for smart automation",
   "main": "bin/visionix.js",
   "bin": {
@@ -16,15 +16,22 @@
   "license": "MIT",
   "files": [
     "bin/",
-    "lib/",
-    "ml-core/"
+    "ml-core/*.py",
+    "ml-core/requirements.txt",
+    "ml-core/README.md"
   ],
   "scripts": {
     "postinstall": "node ./bin/postinstall.js",
     "test": "node --test test/cli.test.js",
-    "start": "node ./bin/visionix.js"
+    "start": "node ./bin/visionix.js",
+    "test:ml": "python3 -m unittest discover -s test -p \"test_*.py\""
   },
   "engines": {
     "node": ">=18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VisionixAI/visionix.git",
+    "directory": "cli"
   }
 }

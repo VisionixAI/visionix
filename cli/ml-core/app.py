@@ -1,80 +1,73 @@
 import cv2
 import mediapipe as mp
-import time
 
-# Parameters
-GRID_ROWS = 3
-GRID_COLS = 3
-UNSEEN_TIMEOUT = 5  # seconds
+from zones import ZoneTracker
 
-mp_pose = mp.solutions.pose
-pose = mp_pose.Pose()
+DEFAULT_FPS = 30.0
 
-# Track zone activity
-zone_last_seen = {}
 
-def get_zone(x, y, width, height):
-    zone_w = max(width // GRID_COLS, 1)
-    zone_h = max(height // GRID_ROWS, 1)
-    # Landmarks can fall outside the frame (or on the last pixel/remainder
-    # of a non-divisible size), so clamp to a valid grid cell.
-    col = min(max(int(x // zone_w), 0), GRID_COLS - 1)
-    row = min(max(int(y // zone_h), 0), GRID_ROWS - 1)
-    return f"{row}-{col}"
+class VideoError(Exception):
+    pass
 
-def draw_grid(frame):
-    h, w, _ = frame.shape
-    for i in range(1, GRID_ROWS):
-        cv2.line(frame, (0, i * h // GRID_ROWS), (w, i * h // GRID_ROWS), (100, 100, 100), 1)
-    for j in range(1, GRID_COLS):
-        cv2.line(frame, (j * w // GRID_COLS, 0), (j * w // GRID_COLS, h), (100, 100, 100), 1)
 
-def run_stream(video_path):
+def draw_grid(frame, rows, cols):
+    h, w = frame.shape[:2]
+    for i in range(1, rows):
+        cv2.line(frame, (0, i * h // rows), (w, i * h // rows), (100, 100, 100), 1)
+    for j in range(1, cols):
+        cv2.line(frame, (j * w // cols, 0), (j * w // cols, h), (100, 100, 100), 1)
+
+
+def run_stream(video_path, rows=3, cols=3, timeout=5.0, headless=False):
+    """Print each zone's ON/OFF changes and return the number of frames processed.
+
+    MediaPipe Pose tracks one person, so this reports where that person is.
+    Times are video time, so a file gives the same result on any machine.
+    """
     cap = cv2.VideoCapture(video_path)
     if not cap.isOpened():
-        print("❌ Cannot open video.")
-        return
+        raise VideoError(f"Cannot open video: {video_path}")
 
-    print("🚀 Streaming started...")
+    fps = cap.get(cv2.CAP_PROP_FPS)
+    if not 0 < fps <= 1000:
+        fps = DEFAULT_FPS
 
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
+    frames = 0
+    tracker = None
+    try:
+        with mp.solutions.pose.Pose() as pose:
+            while True:
+                ret, frame = cap.read()
+                if not ret:
+                    break
+                h, w = frame.shape[:2]
+                if tracker is None:
+                    tracker = ZoneTracker(w, h, rows, cols, timeout)
+                now = frames / fps
+                frames += 1
 
-        h, w, _ = frame.shape
-        draw_grid(frame)
+                results = pose.process(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB))
+                points = []
+                if results.pose_landmarks:
+                    points = [(lm.x * w, lm.y * h) for lm in results.pose_landmarks.landmark]
 
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        results = pose.process(rgb)
+                for (row, col), active in tracker.update(points, now):
+                    print(f"[{now:7.2f}s] zone {row}-{col} -> {'ON' if active else 'OFF'}")
 
-        active_zones = set()
+                if not headless:
+                    draw_grid(frame, rows, cols)
+                    for x, y in points:
+                        cv2.circle(frame, (int(x), int(y)), 3, (0, 255, 0), -1)
+                    cv2.imshow("VisionixAI", frame)
+                    if cv2.waitKey(1) & 0xFF == ord("q"):
+                        break
+    finally:
+        cap.release()
+        if not headless:
+            cv2.destroyAllWindows()
 
-        if results.pose_landmarks:
-            for lm in results.pose_landmarks.landmark:
-                x = int(lm.x * w)
-                y = int(lm.y * h)
-                zone = get_zone(x, y, w, h)
-                active_zones.add(zone)
-                zone_last_seen[zone] = time.time()
-                cv2.circle(frame, (x, y), 3, (0, 255, 0), -1)
-
-        now = time.time()
-        for i in range(GRID_ROWS):
-            for j in range(GRID_COLS):
-                zone_id = f"{i}-{j}"
-                last_seen = zone_last_seen.get(zone_id, 0)
-                elapsed = now - last_seen
-                if elapsed > UNSEEN_TIMEOUT:
-                    print(f"⚠️ Zone {zone_id} inactive for {int(elapsed)}s → Trigger: OFF")
-                else:
-                    print(f"✅ Zone {zone_id} active → Trigger: ON")
-
-        # Comment below to run headless
-        cv2.imshow("VisionixAI", frame)
-        if cv2.waitKey(1) & 0xFF == ord('q'):
-            break
-
-    cap.release()
-    cv2.destroyAllWindows()
-    print("✅ Stream ended.")
+    if frames == 0:
+        raise VideoError(f"No frames could be read from: {video_path}")
+    on = sum(tracker.active.values())
+    print(f"Processed {frames} frames; {on} zone(s) ON at the end.")
+    return frames
