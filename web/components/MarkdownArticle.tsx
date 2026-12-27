@@ -209,7 +209,7 @@ export default function MarkdownArticle({ content }: { content: string }) {
             }
 
             return (
-              <pre className="my-6 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-4 font-mono text-xs leading-6 text-zinc-300 sm:text-sm">
+              <pre tabIndex={0} className="my-6 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-4 font-mono text-xs leading-6 text-zinc-300 sm:text-sm">
                 <code>{codeContent}</code>
               </pre>
             );

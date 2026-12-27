@@ -17,7 +17,7 @@ export default function InstallSection() {
             <p className="mt-2 text-sm leading-6 text-zinc-400">
               Webcam or video file, person tracking, and a 4×4 occupancy grid.
             </p>
-            <pre className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-3 font-mono text-xs leading-6 text-zinc-300">
+            <pre tabIndex={0} className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-3 font-mono text-xs leading-6 text-zinc-300">
 {`git clone https://github.com/VisionixAI/visionix.git
 cd visionix/core-ml
 pip install -r requirements.txt
@@ -31,7 +31,7 @@ python main.py`}
               Analyze a video file from the terminal. The CLI is in this
               repository and is not published as a global npm package.
             </p>
-            <pre className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-3 font-mono text-xs leading-6 text-zinc-300">
+            <pre tabIndex={0} className="mt-4 max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md border border-white/10 bg-black p-3 font-mono text-xs leading-6 text-zinc-300">
 {`cd visionix/cli
 npm install
 node bin/visionix.js --help

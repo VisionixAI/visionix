@@ -10,7 +10,7 @@ export default function Footer() {
             href="https://sreecharandesu.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-zinc-200 underline-offset-4 hover:underline"
+            className="text-zinc-200 underline underline-offset-4"
           >
             SreeCharan Desu
           </a>
