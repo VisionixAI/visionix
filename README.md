@@ -1,11 +1,11 @@
 # VisionixAI
 
+*(Built for a hackathon and not maintained well enough.)*
+
 VisionixAI uses an existing camera as an occupancy sensor. It splits the frame into zones and marks each zone on, pending, or off. It stops at the signal and does not control real lights or fans. This is a college project.
 
 ## URLs
 
-- Web app: [https://visionix-web.vercel.app](https://visionix-web.vercel.app)
-- Organization site: [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in)
 - Local development: [http://localhost:3000](http://localhost:3000)
 
 ## Run
