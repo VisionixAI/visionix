@@ -4,7 +4,7 @@
 **Zone-Based Computer Vision Automation**  
 Smart actions through visual presence detection—no external sensors or hardware dependencies required.
 
-VisionixAI is a modular computer vision platform that detects human presence within predefined spatial zones and orchestrates automated responses. By leveraging high-performance visual processing, VisionixAI delivers seamless, scalable automation for smart environments—from homes to enterprise settings.
+VisionixAI is a college project that detects a person in zones of a video frame and prints ON/OFF signals. It does not control hardware.
 
 ## Table of Contents
 

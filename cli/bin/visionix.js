@@ -3,111 +3,72 @@
 const { spawn, execFileSync } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const { write, writeError, getLogFilePath } = require('./utils/logger');
 const { getRuntimeConfigPath } = require('./utils/paths');
 
-const args = process.argv.slice(2);
+const [command, ...rest] = process.argv.slice(2);
 
-if (args.length < 1 || args.includes('--help')) {
-  console.log(`\nVisionixAI CLI\n\nUsage:\n  visionix analyze <video-path>\n\nDescription:\n  Streams video, detects presence in zones, triggers responses.\n\nOptions:\n  --help        Show this help message\n`);
-  process.exit(0);
+const HELP = `
+VisionixAI CLI
+
+Usage:
+  visionix analyze <video-path> [--headless] [--rows N] [--cols N] [--timeout SECONDS]
+  visionix setup-ml
+
+Commands:
+  analyze    Print ON/OFF changes for each zone of the frame
+  setup-ml   Create ~/.visionix-venv and install the Python dependencies
+`;
+
+function fail(message) {
+  console.error(message);
+  process.exit(1);
 }
-
-const command = args[0];
-const input = args[1];
 
 function resolvePython() {
-  // Prefer venv Python if configured
+  const candidates = [];
   try {
     const rc = JSON.parse(fs.readFileSync(getRuntimeConfigPath(), 'utf8'));
-    if (rc && rc.venvPython) {
-      try { execFileSync(rc.venvPython, ['--version'], { stdio: 'ignore', timeout: 5000 }); return { cmd: rc.venvPython, args: [] }; } catch (_) {}
-    }
+    if (rc && rc.venvPython) candidates.push([rc.venvPython]);
   } catch (_) {}
-  const candidates = [
-    { cmd: 'python3', args: [] },
-    { cmd: 'python', args: [] },
-    { cmd: 'py', args: ['-3'] },
-  ];
-  for (const c of candidates) {
-    try { execFileSync(c.cmd, [...c.args, '--version'], { stdio: 'ignore', timeout: 5000 }); return c; } catch (_) {}
-  }
-  return null;
+  candidates.push(['python3'], ['python'], ['py', '-3']);
+  return candidates.find(([cmd, ...args]) => {
+    try {
+      execFileSync(cmd, [...args, '--version'], { stdio: 'ignore', timeout: 5000 });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  });
 }
 
-if (command === 'analyze') {
-  const scriptPath = path.resolve(__dirname, '..', 'ml-core', 'start.py');
+function analyze(args) {
+  if (args.length === 0) fail('No video given. Usage: visionix analyze <video-path>');
+  if (!args[0].startsWith('-') && !fs.existsSync(args[0])) fail(`Input video not found: ${args[0]}`);
 
-  if (!fs.existsSync(scriptPath)) {
-    console.error(`❌ start.py not found at: ${scriptPath}`);
-    console.error('➡️  Please reinstall the CLI or contact support.');
-    process.exit(1);
-  }
+  const python = resolvePython();
+  if (!python) fail('Python not found. Install Python 3.9 to 3.12, then run: visionix setup-ml');
 
-  if (!input) {
-    console.error('❌ No input video path provided.');
-    console.error('➡️  Usage: visionix analyze <video-path>');
-    process.exit(1);
-  }
-  if (!fs.existsSync(input)) {
-    console.error(`❌ Input video not found: ${input}`);
-    console.error('➡️  Please provide a valid path to a video file.');
-    process.exit(1);
-  }
+  // Without a display there is nowhere to draw the preview.
+  const noDisplay = process.platform === 'linux' && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY;
+  if (noDisplay && !args.includes('--headless')) args = [...args, '--headless'];
 
-  console.log('📦 Launching Python:', scriptPath);
-  let spinnerInterval;
-  let spinnerFrames = ['⠋','⠙','⠹','⠸','⠼','⠴','⠦','⠧','⠇','⠏'];
-  let spinnerIndex = 0;
-  function startSpinner() {
-    process.stdout.write('⏳ Processing... ');
-    spinnerInterval = setInterval(() => {
-      process.stdout.write(`\r${spinnerFrames[spinnerIndex++ % spinnerFrames.length]} Processing... `);
-    }, 120);
-  }
-  function stopSpinner() {
-    if (spinnerInterval) clearInterval(spinnerInterval);
-    process.stdout.write('\r');
-  }
-
-  startSpinner();
-  const py = resolvePython();
-  if (!py) {
-    stopSpinner();
-    console.error('❌ Python not found.');
-    console.error('➡️  Please install Python 3 and ensure it is in your PATH.');
-    console.error(`📝 See logs: ${getLogFilePath()}`);
-    process.exit(1);
-  }
-  const pyArgs = py.args.concat(['-u', scriptPath, input]);
-  const subprocess = spawn(py.cmd, pyArgs, {
-    stdio: 'inherit'
-  });
-
-  subprocess.on('error', (err) => {
-    stopSpinner();
-    console.error(`❌ Failed to start Python: ${err.message}`);
-    process.exit(1);
-  });
-
-  subprocess.on('exit', (code, signal) => {
-    stopSpinner();
-    if (code === null) {
-      console.error(`\n❌ Analysis terminated by signal ${signal}`);
-      process.exit(1);
-    }
-    if (code === 0) {
-      console.log(`\n✅ Analysis complete! Process exited with code ${code}`);
-    } else {
-      console.error(`\n❌ Analysis failed. Process exited with code ${code}`);
-      console.error('➡️  Please check your Python environment and logs for details.');
-    }
+  const [cmd, ...pre] = python;
+  const script = path.resolve(__dirname, '..', 'ml-core', 'start.py');
+  const child = spawn(cmd, [...pre, '-u', script, ...args], { stdio: 'inherit' });
+  child.on('error', (err) => fail(`Failed to start Python: ${err.message}`));
+  child.on('exit', (code, signal) => {
+    if (code === null) fail(`Analysis terminated by signal ${signal}`);
     process.exit(code);
   });
+}
+
+if (!command || command === '--help' || command === '-h') {
+  console.log(HELP);
+} else if (command === 'analyze') {
+  analyze(rest);
 } else if (command === 'setup-ml') {
-  require('./scripts/setup-ml'); // install venv, pip install, etc.
+  if (!require('./scripts/setup-ml').main()) process.exit(1);
 } else {
-  console.log(`❌ Unknown command: ${command}`);
-  console.log('➡️  Use --help to see available commands.');
+  console.log(`Unknown command: ${command}\nUse --help to see available commands.`);
   process.exit(1);
 }

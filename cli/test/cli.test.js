@@ -32,3 +32,12 @@ describe('visionix CLI', () => {
     assert.equal(fs.existsSync(startPy), true);
   });
 });
+
+describe('analyze input handling', () => {
+  it('fails when no video is given or the file is missing', () => {
+    assert.equal(runCli(['analyze']).status, 1);
+    const missing = runCli(['analyze', 'does-not-exist.mp4']);
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /not found/);
+  });
+});

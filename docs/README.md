@@ -1,16 +1,18 @@
 ### VisionixAI Technical Documentation
 
-This document provides a comprehensive technical overview of the VisionixAI system, a command-line tool designed for real-time pose detection and zone-based activity analysis from video files.
+This document provides a comprehensive technical overview of the VisionixAI system, a command-line tool designed for pose detection and zone-based activity analysis from video files.
+
+> Written for the first version of the CLI. For current commands and behaviour, see [cli/README.md](../cli/README.md).
 
 ### 1. System Overview
 
-VisionixAI is a hybrid system utilizing a Node.js Command Line Interface (CLI) to orchestrate a powerful Python-based machine learning core. Its primary function is to process a video stream, identify human poses within it, and track which zones of a predefined grid are occupied. The system reports the active/inactive status of each zone in real-time, making it suitable for applications like security monitoring, retail analytics, or interactive installations.
+VisionixAI is a hybrid system utilizing a Node.js Command Line Interface (CLI) to orchestrate a powerful Python-based machine learning core. Its primary function is to process a video stream, identify human poses within it, and track which zones of a predefined grid are occupied. The system reports the active/inactive status of each zone in real-time.
 
 **Core Features:**
 
 *   **CLI-Driven Operation:** A simple and scriptable command-line interface (`visionix`) for initiating analysis and setup.
 *   **Automated Environment Setup:** A one-time `setup-ml` command creates a dedicated Python virtual environment and installs all necessary dependencies.
-*   **Pose Detection:** Leverages Google's MediaPipe library to accurately detect and track 33 different body landmarks in real-time.
+*   **Pose Detection:** Leverages Google's MediaPipe library to detect and track 33 different body landmarks in real-time.
 *   **Grid-Based Zone Tracking:** Divides the video frame into a configurable grid (e.g., 3x3) and monitors human presence within each zone.
 *   **Real-time Activity Triggering:** Reports the status of each zone as "ON" (active) or "OFF" (inactive) based on a configurable timeout, providing a simple mechanism for triggering external events.
 *   **Visual Feedback:** Renders the video with an overlay showing the grid, detected pose landmarks, and provides console output for zone status.

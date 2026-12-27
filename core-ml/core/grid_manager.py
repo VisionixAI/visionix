@@ -8,6 +8,11 @@ class GridManager:
         self.grid_cols = GRID_COLS
         self.cell_width = frame_width // self.grid_cols
         self.cell_height = frame_height // self.grid_rows
+        if self.cell_width == 0 or self.cell_height == 0:
+            raise ValueError(
+                f"A {frame_width}x{frame_height} frame is too small for a "
+                f"{self.grid_rows}x{self.grid_cols} grid"
+            )
         
         self.grid_states = {}
         for r in range(self.grid_rows):
@@ -31,12 +36,12 @@ class GridManager:
         grid_row = max(0, min(person_location_y // self.cell_height, self.grid_rows - 1))
         return (grid_row, grid_col)
 
-    def update_states(self, occupied_grids_this_frame):
+    def update_states(self, occupied_grids_this_frame, now=None):
         """
         Updates the state of all grid cells based on timers and occupancy.
         Contains the new terminal output logic.
         """
-        current_time = time.time()
+        current_time = time.time() if now is None else now
 
         for r in range(self.grid_rows):
             for c in range(self.grid_cols):

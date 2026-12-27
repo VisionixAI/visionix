@@ -16,54 +16,32 @@ This repository is an academic / college project by [SreeCharan Desu](https://gi
 ## Requirements
 
 - Node.js 18+
-- Python 3.7+ and pip (for analysis)
+- Python 3.9 to 3.12 (for analysis)
 
 ## Install
 
-From the repo:
+Install from this repository. The `@visionix/cli` 1.0.x releases on npm do not include the analyzer.
+
 
 ```bash
 cd cli
 npm install
 ```
 
-`npm install` runs a postinstall step that creates a per-user virtualenv (`~/.visionix-venv`) and installs the Python packages listed in `cli/ml-core/requirements.txt`. That can take a few minutes. Logs go to `~/visionix_postinstall.log`.
-
-To skip the Python setup during install (for example in CI):
+`npm install` runs a postinstall step that creates a virtualenv at `~/.visionix-venv` and installs `ml-core/requirements.txt` into it. System Python packages are never changed. If that step fails, or you skipped it with `--ignore-scripts`, run:
 
 ```bash
-npm install --ignore-scripts
-```
-
-You can install the Python deps later with:
-
-```bash
-pip3 install -r cli/ml-core/requirements.txt
-# or
-visionix setup-ml
+node bin/visionix.js setup-ml
 ```
 
 ## Usage
 
-Show help:
-
 ```bash
-node cli/bin/visionix.js --help
+node bin/visionix.js analyze path/to/video.mp4
+node bin/visionix.js analyze path/to/video.mp4 --headless --rows 4 --cols 4 --timeout 10
 ```
 
-Analyze a video file (after Python deps are installed):
-
-```bash
-node cli/bin/visionix.js analyze path/to/video.mp4
-```
-
-If the package is linked globally (`npm link` from `cli/`), the same commands work as `visionix`:
-
-```bash
-visionix analyze path/to/video.mp4
-```
-
-The ML core splits the frame into a 3×3 grid, runs MediaPipe pose detection, and prints ON/OFF triggers per zone based on recent activity.
+The CLI prints a line each time a zone turns ON or OFF. A zone turns ON when the person is seen in it and OFF after `--timeout` seconds (default 5) of video time without them. MediaPipe Pose follows one person at a time, so a room with several people is under-reported. Detection accuracy has not been measured.
 
 ## Tests
 
@@ -71,6 +49,7 @@ The ML core splits the frame into a 3×3 grid, runs MediaPipe pose detection, an
 cd cli
 npm install --ignore-scripts
 npm test
+npm run test:ml
 ```
 
 ## Stack

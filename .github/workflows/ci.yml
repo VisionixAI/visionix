@@ -33,6 +33,27 @@ jobs:
       - name: Smoke — help output
         run: node bin/visionix.js --help
 
+  vision:
+    name: Python pipeline
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1
+      - run: pip install -r cli/ml-core/requirements.txt
+      - name: Unit tests
+        run: |
+          python -m unittest discover -s cli/test -p "test_*.py"
+          python -m unittest discover -s core-ml/tests
+      - name: Smoke - analyze a generated clip and reject a broken one
+        run: |
+          python -c "import cv2, numpy as np; w = cv2.VideoWriter('/tmp/blank.mp4', cv2.VideoWriter_fourcc(*'mp4v'), 10, (320, 240)); [w.write(np.zeros((240, 320, 3), np.uint8)) for _ in range(20)]"
+          python cli/ml-core/start.py /tmp/blank.mp4 --headless
+          echo junk > /tmp/junk.mp4
+          ! python cli/ml-core/start.py /tmp/junk.mp4 --headless
+
   web:
     name: Web build
     runs-on: ubuntu-latest
