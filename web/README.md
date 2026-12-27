@@ -4,8 +4,6 @@ Next.js project site for this repository. It explains the occupancy-zone idea, s
 
 ## URLs
 
-- Live: [https://visionix-web.vercel.app](https://visionix-web.vercel.app)
-- Organization site: [https://visionix.sreecharandesu.in](https://visionix.sreecharandesu.in)
 - Local development: [http://localhost:3000](http://localhost:3000)
 
 ## Run locally
