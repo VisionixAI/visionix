@@ -39,11 +39,16 @@ export function getSiteUrl(): string {
         return url.origin;
       }
     } catch {
-      // Fall through to the Vercel deployment URL or local default.
+      // Fall through to the Vercel URL or local default.
     }
   }
 
-  const vercel = trimEnv(process.env.VERCEL_URL);
+  // VERCEL_URL names one deployment, which sits behind Vercel sign-in, so link
+  // previews could not load their image from it in production.
+  const vercel =
+    (process.env.VERCEL_ENV === "production" &&
+      trimEnv(process.env.VERCEL_PROJECT_PRODUCTION_URL)) ||
+    trimEnv(process.env.VERCEL_URL);
   if (vercel) {
     return `https://${vercel.replace(/^https?:\/\//, "")}`;
   }
